@@ -1,66 +1,66 @@
-# Personal Circadian Phase Workbench
+# 个人昼夜节律相位练习台
 
-English | [中文](README.zh-CN.md)
+[English](README.md) | 中文
 
-A local-first practice desk that takes a 7-day sleep log + chronotype quiz + planned light schedule, then turns it into a circadian phase estimate, misalignment report, and a multi-day timed light/dark protocol — with citations to published research.
+一个完全本地运行的练习台：读入 7 天睡眠日志 + 时型问卷 + 计划光照，输出昼夜相位估计、错位方向和幅度、按小时多日光暗协议——所有结论均引用已发表的同行评审文献。
 
-- Bring your own sleep log: Oura, Whoop, Garmin, Fitbit, Apple Health CSV, or hand-typed.
-- 5 question MEQ-19 short chronotype quiz, with default-fill.
-- Output: per-hour multi-day light protocol with rationale and confidence label.
-- Export Markdown or JSON.
-
-```bash
-python app.py
-# open http://127.0.0.1:8779
-```
-
-## Problem
-
-Adults who care about their schedule — shift workers, jet-lag travelers, chronotype-aware self-optimizers — already track their sleep with apps like Oura, Whoop, Garmin, Fitbit, or Apple Health. The trackers tell them they slept "78 out of 100" or that they had "low recovery". They do not say: "your circadian phase is delayed 2.3 hours; here is the seven-day light protocol that pulls it back". That gap is the problem this tool addresses.
-
-## Why Existing Approaches Are Not Enough
-
-Mobile apps in this space are paid, closed, and do not export the protocol as JSON. Generic jet-lag calculators give one-line advice without phase math. Sleep-tracker dashboards stop at score; they do not generate protocol. Research-grade Python notebooks exist on GitHub for circadian oscillator simulation, but they are not packaged for a non-developer to install, drop in their tracker CSV, and walk away with a printable protocol.
-
-## Why This Is Useful
-
-This workbench computes circadian phase using validated published research (Burgess 2003 DLMO regression and Forger Jewett Kronauer 1999 oscillator), generates a per-hour multi-day light/dark protocol grounded in the phase response curve (Khalsa 2003), and labels every output with a confidence band. It runs locally; it does not upload your sleep log; it does not require an account. The protocol is exportable as Markdown or JSON for review.
-
-## What This Project Does
-
-7-day sleep log + chronotype quiz + planned light schedule -> mid-sleep timing -> DLMO estimate -> Kronauer L+P forward simulation -> phase delta vs target -> per-day light/avoid bars + rationale + citations.
-
-The V1 workflow supports:
-
-- Tracker CSV ingestion (Oura, Whoop, Garmin, Fitbit, Apple Health) plus manual log fallback
-- MEQ-19 short chronotype quiz with default-fill
-- DLMO estimation with confidence band
-- Kronauer L+P circadian oscillator forward simulation (RK4)
-- Light protocol generation per the phase response curve (1h/day max shift)
-- 7-day SVG timeline with bright-light and avoid-light bars
-- Markdown and JSON export with citations
-- CLI mode for power users
-
-## Key Features
-
-- **Citation-grounded**: every protocol output includes peer-reviewed source citations.
-- **Local-first**: nothing is uploaded; the app runs on your machine.
-- **Honest uncertainty**: every metric has a HIGH / MEDIUM / LOW confidence label, with the cause shown when reduced.
-- **Multi-tracker**: 5 vendor presets plus manual log fallback.
-- **Domain-specific UI**: per-hour timeline grid with phase response curve bars, not a generic chart.
-- **Pure stdlib**: zero runtime dependencies; one `python app.py` start.
-
-## Demo / Screenshots
-
-Screenshot/GIF will be added before public launch. The local app shows a use case selector, a tracker preset dropdown, an MEQ-19 quiz form, a 7-day SVG timeline, a per-day protocol table, citations, and Markdown / JSON export buttons.
-
-## Quick Start
+- 自带睡眠日志：Oura / Whoop / Garmin / Fitbit / Apple Health 的 CSV 导出，或手填。
+- 5 题 MEQ-19 短表时型问卷，缺省自动填中位。
+- 输出：每小时分桶多日光暗协议，附理由和置信度标签。
+- 导出 Markdown 或 JSON。
 
 ```bash
 python app.py
+# 打开 http://127.0.0.1:8779
 ```
 
-Then open `http://127.0.0.1:8779`, pick a use case ("Analyze my week" / "Plan a shift change" / "Plan a trip" / "Prepare for DST"), paste a sample manual log such as:
+## 问题
+
+关心自己作息的成年人——倒班工人、跨时区出差者、了解自己时型的自我优化者——大多已经在用 Oura / Whoop / Garmin / Fitbit / Apple Health 之类的睡眠追踪器。这些追踪器告诉他们昨夜得分 78 或恢复度低，但不会告诉他们：你目前的昼夜相位延迟了 2.3 小时，这里是接下来 7 天可以把它拉回来的光照协议。这正是本工具要填的空白。
+
+## 为什么现有方案不够
+
+商业移动应用大多收费、闭源，并且不导出协议为 JSON。通用的"倒时差计算器"只给一句口号，没有相位数学。睡眠追踪器停在"得分"，不生成协议。GitHub 上确实有研究级的 Python 笔记本做昼夜节律振荡器仿真，但它们没有打包给非开发者使用，无法把追踪器 CSV 拖进来即跑出可打印的协议。
+
+## 为什么有用
+
+本工具用已发表的研究公式（Burgess 2003 DLMO 回归、Forger Jewett Kronauer 1999 振荡器）来估算昼夜相位，并基于光相位反应曲线（Khalsa 2003）生成按小时多日的光暗协议；每个输出都附置信度标签。本地跑、不上传、不要账号。协议可导出为 Markdown 或 JSON，方便复盘或分享。
+
+## V1 都做了什么
+
+7 天睡眠日志 + 时型问卷 + 计划光照 -> 解析每日中睡时刻 -> 用 Burgess 2003 回归估计 DLMO -> 在用户的计划光照下用 Kronauer L+P 模型做 RK4 前向仿真 -> 与目标相位比较 -> 调用光协议生成器 -> 7 天 SVG 时间线 + 协议表 + 引用 + Markdown / JSON 导出。
+
+V1 工作流支持：
+
+- 追踪器 CSV 摄入（Oura / Whoop / Garmin / Fitbit / Apple Health）+ 手填日志后备
+- MEQ-19 短表时型问卷，缺省自动填
+- DLMO 估计与置信度标签
+- Kronauer L+P 振荡器前向仿真（RK4）
+- 基于相位反应曲线的光协议生成（每天最多 1 小时位移）
+- 7 天 SVG 时间线，含亮光与避光柱
+- 引用齐全的 Markdown 与 JSON 导出
+- CLI 模式给重度用户
+
+## 关键特性
+
+- **引用齐全**：每个协议输出都附同行评审文献来源。
+- **本地优先**：不上传，全部在本机跑。
+- **诚实的不确定性**：每个指标都有 HIGH / MEDIUM / LOW 置信度标签，置信度降级时显示原因。
+- **多追踪器支持**：5 家厂商预设 + 手填后备。
+- **领域专用 UI**：按小时网格 + 相位反应曲线柱，不是通用图表。
+- **纯标准库**：零运行依赖，一行 `python app.py` 启动。
+
+## 演示 / 截图
+
+截图与 GIF 将在公开发布前补齐。本地应用展示用例选择卡、追踪器预设下拉、MEQ-19 问卷表单、7 天 SVG 时间线、按日协议表、引用块、Markdown / JSON 导出按钮。
+
+## 快速开始
+
+```bash
+python app.py
+```
+
+打开 `http://127.0.0.1:8779`，选一个用例（"分析我这周" / "计划倒班" / "计划出差" / "为夏令时做准备"），粘贴手填日志：
 
 ```
 2026-04-25 23:30 07:30
@@ -72,133 +72,133 @@ Then open `http://127.0.0.1:8779`, pick a use case ("Analyze my week" / "Plan a 
 2026-05-01 23:35 07:35
 ```
 
-Fill the MEQ-19 quiz, click **Compute protocol**, and view the multi-day light protocol.
+填完 MEQ-19 问卷，点击"计算协议"即可看到多日光照协议。
 
-For a no-input demo, run:
+无需输入的演示：
 
 ```bash
 python scripts/smoke_test.py
 ```
 
-This runs the pipeline against all 16 bundled fixtures and writes a sample export to `sample_outputs/sample-protocol.md`.
+会基于 16 个内置 fixture 跑一遍管线，并把样例输出写到 `sample_outputs/sample-protocol.md`。
 
-## CLI Mode
+## CLI 模式
 
 ```bash
 python app.py --cli --use-case analyze_week --log mylog.txt --tracker MANUAL --out protocol.md
 ```
 
-CLI flags:
+CLI 参数：
 
 - `--use-case {analyze_week, pre_shift, pre_trip, pre_dst}`
-- `--log path/to/log` — sleep log file (CSV or manual format)
+- `--log path/to/log` — 睡眠日志文件（CSV 或手填格式）
 - `--tracker {OURA, WHOOP, GARMIN, FITBIT, APPLE, MANUAL}`
-- `--quiz path/to/quiz.json` — MEQ-19 short answers (optional; defaults to intermediate)
+- `--quiz path/to/quiz.json` — MEQ-19 短表答案（可选，默认中位）
 - `--latitude 40.0`
-- `--shift-direction {delay, advance}` (for `pre_shift`)
-- `--tz-delta-hours 6.0` (for `pre_trip`)
-- `--spring-forward` (for `pre_dst`)
+- `--shift-direction {delay, advance}`（用于 `pre_shift`）
+- `--tz-delta-hours 6.0`（用于 `pre_trip`）
+- `--spring-forward`（用于 `pre_dst`）
 - `--format {markdown, json}`
 - `--out path/to/output`
 
-## Example Input / Output
+## 输入 / 输出示例
 
-Example input: average adult, intermediate chronotype, 7-night log.
+示例输入：普通成年人，中位时型，7 晚日志。
 
-Example output (extract):
+示例输出（节选）：
 
 ```
 Use case: Analyze your week
-DLMO ~20:28 (confidence: HIGH, SE +/-1.05 h)
-Misalignment: NONE 0.0 h
+DLMO ~20:28（置信度 HIGH，SE +/-1.05 h）
+错位：NONE 0.0 h
 
-| Date       | Bright light | Avoid light | Rationale | Confidence |
-|------------|--------------|-------------|-----------|------------|
-| 2026-05-02 | 05:58-13:58  | 18:58-20:58 | Day 1 ... | HIGH       |
-| 2026-05-03 | 05:58-13:58  | 18:58-20:58 | Day 2 ... | HIGH       |
+| 日期       | 亮光          | 避光          | 理由           | 置信度 |
+|------------|---------------|---------------|----------------|--------|
+| 2026-05-02 | 05:58-13:58   | 18:58-20:58   | Day 1 ...      | HIGH   |
+| 2026-05-03 | 05:58-13:58   | 18:58-20:58   | Day 2 ...      | HIGH   |
 | ...
 ```
 
-## Use Cases
+## 用例
 
-- **Analyze my week** — see your current circadian phase + a low-effort baseline protocol.
-- **Plan a shift change** — five-day pre-shift phase-shift plan before flipping into nights.
-- **Plan a trip** — pre-departure plus post-arrival plan for an east-bound or west-bound trip.
-- **Prepare for DST** — seven-day gradual shift before spring-forward or fall-back.
-- **Manual log fallback** — if you have no tracker, hand-type a log.
-- **Re-run after attempt** — upload a new log; reuse your saved chronotype.
-- **Export** — Markdown or JSON with citations and warnings.
+- **分析我这周** — 看到当前昼夜相位 + 一个低强度的基线协议。
+- **计划倒班** — 倒夜班前 5 天的相位位移计划。
+- **计划出差** — 跨时区行程的出发前 + 到达后协议。
+- **为夏令时做准备** — 7 天逐日 1 小时位移，避免一刀切。
+- **手填日志后备** — 没有追踪器时，手敲一个日志即可。
+- **再跑一次** — 上传新日志，复用之前保存的时型。
+- **导出** — Markdown 或 JSON，含引用与警告。
 
-## How It Works
+## 它是怎么工作的
 
 ```
-Sleep log + Chronotype quiz + Light plan
+睡眠日志 + 时型问卷 + 光照计划
         |
         v
-Parse log -> mid-sleep timing per day
+解析日志 -> 每日中睡时刻
         |
         v
-DLMO estimate via Burgess 2003 regression
-(reports +/-1.5h SE; confidence label)
+Burgess 2003 回归估计 DLMO
+（报告 +/-1.5h SE；置信度标签）
         |
         v
-Kronauer L+P oscillator forward integration (RK4 0.05h)
-under user's planned light schedule
-(Forger Jewett Kronauer 1999)
+Kronauer L+P 振荡器前向仿真（RK4 0.05h）
+基于用户计划的光照
+（Forger Jewett Kronauer 1999）
         |
         v
-Phase delta vs target -> ADVANCE / DELAY / NONE
+相位差 vs 目标 -> ADVANCE / DELAY / NONE
         |
         v
-Light protocol generator (1h/day max shift)
-based on the phase response curve (Khalsa 2003)
+光协议生成器（每日最多 1 小时位移）
+基于光相位反应曲线（Khalsa 2003）
         |
         v
-SVG 7-day timeline + per-day table + Markdown/JSON export
+7 天 SVG 时间线 + 按日表 + Markdown/JSON 导出
 ```
 
-## Project Structure
+## 项目结构
 
 ```
 repo/
-  app.py                      # HTTP server + CLI
-  circadian_workbench/        # core package (pure stdlib)
-    models.py                 # frozen dataclasses
-    log_parser.py             # tracker presets + manual log
-    chronotype.py             # MEQ-19 short scoring
-    dlmo_estimator.py         # Burgess 2003 regression
+  app.py                      # HTTP 服务器 + CLI
+  circadian_workbench/        # 核心包（纯 stdlib）
+    models.py                 # 不可变 dataclass
+    log_parser.py             # 追踪器预设 + 手填
+    chronotype.py             # MEQ-19 短表
+    dlmo_estimator.py         # Burgess 2003 回归
     oscillator.py             # Kronauer L+P RK4
-    protocol_generator.py     # advance/delay rules
-    pipeline.py               # orchestrator
-    svg_renderer.py           # 7-day timeline SVG
+    protocol_generator.py     # advance/delay 规则
+    pipeline.py               # 编排
+    svg_renderer.py           # 7 天时间线 SVG
     exporter.py               # Markdown + JSON
-    presets.py                # tracker preset table
-    light_plan.py             # default sunrise/sunset
-  fixtures/                   # 16 bundled fixtures + 5 CSV examples
-  static/                     # CSS (inline in app.py)
+    presets.py                # 追踪器预设表
+    light_plan.py             # 默认日出/日落
+  fixtures/                   # 16 个 fixture + 5 个 CSV 样例
+  static/                     # 样式（内联在 app.py）
   scripts/smoke_test.py
-  tests/                      # ~40 tests
+  tests/                      # 约 40 个测试
 ```
 
-## Roadmap
+## 路线图
 
-- V1.0 (now): pure-stdlib local web + CLI, 5 tracker presets, 16 fixtures, bilingual README, citations.
-- V1.1 (next): aviation-crew rotation handout, DSWPD self-help template, clinician printable PDF, real-learner sleep-log community PR.
-- V2 (later): hosted version with end-to-end encryption + opt-in data retention; Mandarin / Spanish localization; Mandarin-tones-equivalent feature for similar chronobiology adjacencies.
+- V1.0（现在）：纯 stdlib 的本地 web + CLI；5 追踪器预设；16 fixture；双语 README；引用齐全。
+- V1.1（接下来）：航空机组轮班手册；DSWPD 自助模板；临床可打印 PDF；社区 PR 真实学习者睡眠日志。
+- V2（更远）：托管版本，端到端加密 + 可选数据保留；多语言；类似的时间生物学相邻方向（如普通话声调对应的工具）。
 
-## Limitations
+## 局限
 
-- Validated for healthy adults aged 18-65; outside this range the regression has wider error.
-- Sleep stage scoring (REM/NREM) is out of scope; this tool focuses on circadian phase only.
-- Not medical advice. For clinical sleep concerns, consult a sleep specialist.
-- Real-time tracker API integration is out of V1 scope; you must export your CSV manually.
-- The oscillator integration is robust on smooth logs; on extremely irregular logs it reports LOW confidence and warns.
+- 在 18-65 岁健康成年人范围内有验证；超出此范围误差更大。
+- 不做睡眠分期（REM/NREM）评分；本工具只做昼夜相位。
+- 非医疗建议。临床相关请咨询睡眠专科医生。
+- V1 不接追踪器实时 API；需要手动导出 CSV。
+- 振荡器在平滑日志上稳定；在极不规律日志上会报告 LOW 置信度并给出警告。
 
-## License
+## 许可证
 
-MIT. See LICENSE.
+MIT。详见 LICENSE。
 
-## Citations
+## 引用
 
 - Burgess, H. J. et al. (2003). The relationship between the dim light melatonin onset and sleep on a regular schedule in young healthy adults. J Biol Rhythms, 18, 318-322.
 - Roenneberg, T. et al. (2007). Epidemiology of the human circadian clock. Sleep Med Reviews, 11, 429-438.
